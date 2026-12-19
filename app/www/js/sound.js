@@ -7,6 +7,14 @@ const Sound = (function() {
   var audioCtx = null;
   var enabled = true;
 
+  // Retrigger guards: rapid successive calls (fast play, double-fires)
+  // would otherwise stack scheduled notes / TTS utterances on top of
+  // each other.
+  var lastMatchAt = 0;
+  var lastCelebrateAt = 0;
+  var lastSpeakAt = 0;
+  var lastSpeakText = null;
+
   /**
    * Initialize the audio context (must be called after user gesture)
    */
@@ -70,6 +78,9 @@ const Sound = (function() {
    */
   function match() {
     if (!enabled) return;
+    var guardT = Date.now();
+    if (guardT - lastMatchAt < 500) return;
+    lastMatchAt = guardT;
     init();
     if (!audioCtx) return;
     var now = audioCtx.currentTime;
@@ -117,6 +128,9 @@ const Sound = (function() {
    */
   function celebrate() {
     if (!enabled) return;
+    var guardT = Date.now();
+    if (guardT - lastCelebrateAt < 900) return;
+    lastCelebrateAt = guardT;
     init();
     if (!audioCtx) return;
     var now = audioCtx.currentTime;
@@ -271,16 +285,34 @@ const Sound = (function() {
       console.warn('Sound: No TextToSpeech plugin, skipping speak');
       return Promise.resolve();
     }
-    return TTS.speak({
-      text: text,
-      lang: 'en-US',
-      rate: rate || 0.8,
-      pitch: 1.1,
-      volume: 1.0,
-      category: 'ambient'
-    }).catch(function(err) {
-      console.warn('Sound: TTS speak failed', err);
-    });
+    // Suppress immediate repeats of the same line (double-fires when a
+    // success prompt and the next prompt land back-to-back), and interrupt
+    // any utterance still playing instead of letting lines queue/overlap.
+    // Sequential speak().then(speak()) callers are unaffected: by the time
+    // the second call runs, the first has finished and stop() is a no-op.
+    var nowMs = Date.now();
+    if (text && text === lastSpeakText && nowMs - lastSpeakAt < 1500) return Promise.resolve();
+    lastSpeakText = text;
+    lastSpeakAt = nowMs;
+
+    var start = function() {
+      return TTS.speak({
+        text: text,
+        lang: 'en-US',
+        rate: rate || 0.8,
+        pitch: 1.1,
+        volume: 1.0,
+        category: 'ambient'
+      }).catch(function(err) {
+        console.warn('Sound: TTS speak failed', err);
+      });
+    };
+    if (TTS.stop) {
+      var stopped;
+      try { stopped = TTS.stop(); } catch (e) { stopped = null; }
+      return Promise.resolve(stopped).catch(function() {}).then(start);
+    }
+    return start();
   }
 
   /**
