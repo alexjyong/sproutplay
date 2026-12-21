@@ -228,7 +228,11 @@ const FeelingsGame = (function () {
             Sound.flip();
         }
 
-        if (choice.id === currentRound.correct.id) {
+        // Some scenarios are genuinely dual-valence (missed bus = sad or
+        // angry): secondary acceptable feelings are declared in the data.
+        var acceptable = choice.id === currentRound.correct.id ||
+            (currentRound.scenario.also && currentRound.scenario.also.indexOf(choice.id) > -1);
+        if (acceptable) {
             locked = true;
             choicesEl.classList.add('locked');
             btn.classList.add('correct');
@@ -240,7 +244,7 @@ const FeelingsGame = (function () {
             var speechDone = Promise.resolve();
             if (typeof Sound !== 'undefined') {
                 Sound.match();
-                speechDone = Sound.speak('Yes! Sam feels ' + currentRound.correct.label + '!', 0.85) || speechDone;
+                speechDone = Sound.speak('Yes! Sam feels ' + choice.label + '!', 0.85) || speechDone;
             }
             // Advance only once the praise has finished speaking (minimum
             // beat, hard cap if TTS never resolves). The roundRef guard

@@ -58,8 +58,12 @@ the first three). Difficulty persists in `localStorage`
 - **FR-001**: Each round presents one scenario (emoji + text + TTS) and
   3–4 face cards; exactly one face is correct.
 - **FR-002**: Correctness is data-driven: each scenario declares its
-  `feeling`; faces are a fixed vocabulary (happy/sad/angry/scared/
-  surprised) with emoji + label.
+  primary `feeling`; faces are a fixed vocabulary (happy/sad/angry/
+  scared/surprised) with emoji + label. Scenarios may also declare
+  `also` — secondary feelings that are equally acceptable (e.g. missing
+  the bus can be sad *or* angry) — and taps on any acceptable feeling
+  count correct, with praise naming the tapped feeling. Emotions are
+  subjective; the game must never mark a defensible feeling wrong.
 - **FR-003**: Correct tap → `Sound.match()` + TTS naming the feeling;
   advance to next round **after speech resolves** (min 1s, cap 4s,
   stale-advance guard on round replace — identical pattern to Rhyme
@@ -91,6 +95,8 @@ the first three). Difficulty persists in `localStorage`
   feeling: 'sad' }` — 23 scenarios (happy 5, sad 5, angry 5, scared 4,
   surprised 4), each with a distinct *event* emoji (never the answer
   face itself, so the picture can't give the answer away by matching).
+  Optional `also: ['angry']` lists secondary acceptable feelings for
+  genuinely dual-valence scenarios.
 - **Round** (`newRound(faceCount, feelingPool, excludeScenarios)`):
   pick a scenario whose feeling ∈ pool and whose text ∉ excludes;
   correct = that feeling's face; distractors = other faces from the

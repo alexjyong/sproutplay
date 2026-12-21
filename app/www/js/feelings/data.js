@@ -30,22 +30,22 @@ const FeelingsData = (function () {
         { text: "The balloon flew away.",          emoji: '🎈', feeling: 'sad' },
         { text: "Sam cannot find Teddy.",          emoji: '🧸', feeling: 'sad' },
         { text: "Rain spoiled the picnic.",        emoji: '🌧️', feeling: 'sad' },
-        { text: "Sam missed the bus.",             emoji: '🚌', feeling: 'sad' },
+        { text: "Sam missed the bus and cannot go to the park today.", emoji: '🚌', feeling: 'sad', also: ['angry'] },
         // angry
         { text: "Crash! Someone knocked over the tower!", emoji: '💥', feeling: 'angry' },
-        { text: "Sam's crayon broke.",             emoji: '🖍️', feeling: 'angry' },
+        { text: "Sam's crayon broke.",             emoji: '🖍️', feeling: 'angry', also: ['sad'] },
         { text: "Someone grabbed the apple!",      emoji: '🍎', feeling: 'angry' },
-        { text: "Sam has to wait a long time.",    emoji: '⏰', feeling: 'angry' },
-        { text: "Sam's shoe came untied.",         emoji: '👟', feeling: 'angry' },
+        { text: "Sam waited a long time, then someone cut in line!", emoji: '⏰', feeling: 'angry' },
+        { text: "Someone hid Sam's shoes!",        emoji: '👟', feeling: 'angry' },
         // scared
         { text: "Thunder rumbled loudly!",         emoji: '⛈️', feeling: 'scared' },
         { text: "The room is very dark.",          emoji: '🌙', feeling: 'scared' },
         { text: "A spider is on Sam's shoe!",      emoji: '🕷️', feeling: 'scared' },
-        { text: "A loud bang startled Sam!",       emoji: '🔊', feeling: 'scared' },
+        { text: "A loud bang shook the house! Sam trembled.", emoji: '🔊', feeling: 'scared' },
         // surprised
         { text: "A present appeared!",             emoji: '🎁', feeling: 'surprised' },
         { text: "A bunny jumped out of the hat!",  emoji: '🎩', feeling: 'surprised' },
-        { text: "Friends shouted surprise!",       emoji: '🎉', feeling: 'surprised' },
+        { text: "Friends jumped out and cheered!", emoji: '🎉', feeling: 'surprised' },
         { text: "An egg hatched!",                 emoji: '🐣', feeling: 'surprised' }
     ];
 
