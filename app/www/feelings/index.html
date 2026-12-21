@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="msapplication-tap-highlight" content="no">
+    <meta name="color-scheme" content="light dark">
+    <meta name="viewport" content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width, height=device-height, target-densitydpi=device-dpi" />
+
+    <link rel="stylesheet" href="../css/base.css" type="text/css" media="screen">
+    <link rel="stylesheet" href="../css/feelings.css" type="text/css" media="screen">
+
+    <title>SproutPlay - Feelings!</title>
+</head>
+<body>
+    <div class="app-container">
+
+        <header class="feelings-header">
+            <button id="feelings-back" class="back-button" aria-label="Back to hub">← Back</button>
+            <h1 class="feelings-title">Feelings 😊</h1>
+        </header>
+
+        <div class="difficulty-bar">
+            <button class="diff-btn active" data-difficulty="easy">Easy ⭐</button>
+            <button class="diff-btn" data-difficulty="medium">Medium ⭐⭐</button>
+            <button class="diff-btn" data-difficulty="hard">Hard ⭐⭐⭐</button>
+        </div>
+
+        <div class="game-area">
+            <button id="scenario-card" class="target-card" aria-label="Hear the story again">
+                <span id="scenario-emoji" class="target-emoji">🎂</span>
+                <span id="scenario-text" class="target-word">Sam got a birthday cake!</span>
+                <span class="target-hint">🔊 tap to hear it again</span>
+            </button>
+
+            <p id="prompt-text" class="prompt-text">How does Sam feel?</p>
+
+            <div id="choices" class="choices"></div>
+
+            <div id="progress-dots" class="progress-dots"></div>
+        </div>
+
+        <div id="celebration" class="celebration-overlay" style="display:none">
+            <div class="celebration-card">
+                <div class="celebration-emoji">🎉</div>
+                <h2 id="celebration-title">Great Feeling Detective!</h2>
+                <p id="celebration-msg">You found 3 feelings!</p>
+                <button id="play-again-btn" class="play-again-button">Play Again 🎮</button>
+                <button id="celebration-back" class="play-again-button secondary">Back to Hub</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="../js/sound.js"></script>
+    <script src="../js/mini-app-back.js"></script>
+    <script src="../js/feelings/data.js"></script>
+    <script src="../js/feelings/feelings.js"></script>
+
+</body>
+</html>

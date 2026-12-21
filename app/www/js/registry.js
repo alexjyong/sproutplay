@@ -166,12 +166,13 @@ const AppRegistry = (function() {
     });
 
     register({
-      id: 'coming-soon-3',
-      name: 'More Fun',
-      icon: '🌟',
-      description: 'Exciting apps ahead!',
+      id: 'feelings',
+      name: 'Feelings',
+      icon: '😊',
+      description: 'How does Sam feel?',
       backgroundColor: 'color-4',
-      placeholder: true
+      placeholder: false,
+      path: 'feelings/index.html'
     });
 
   }
