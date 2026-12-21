@@ -156,12 +156,13 @@ const AppRegistry = (function() {
     });
 
     register({
-      id: 'coming-soon-2',
-      name: 'Stay Tuned',
-      icon: '🎁',
-      description: 'A creative app is being built',
+      id: 'rhyme',
+      name: 'Rhyme Match',
+      icon: '🎶',
+      description: 'Find the word that rhymes!',
       backgroundColor: 'color-3',
-      placeholder: true
+      placeholder: false,
+      path: 'rhyme/index.html'
     });
 
     register({
