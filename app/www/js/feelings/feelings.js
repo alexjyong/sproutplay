@@ -20,7 +20,6 @@ const FeelingsGame = (function () {
     var usedScenarios = [];
     var locked = false;
     var celebrating = false;
-    var announceTimer = null;
     var pauseTimer = null;
     var celebrationTimer = null;
 
@@ -48,28 +47,30 @@ const FeelingsGame = (function () {
         return w ? w.charAt(0).toUpperCase() + w.slice(1) : w;
     }
 
-    // Spoken prompts are scheduled ahead; keep at most one pending so a
-    // difficulty switch or fast completion can't speak a stale one.
-    function scheduleAnnounce(fn, delay) {
-        if (announceTimer) clearTimeout(announceTimer);
-        announceTimer = setTimeout(fn, delay);
-    }
-
     function clearTimers() {
-        if (announceTimer) { clearTimeout(announceTimer); announceTimer = null; }
         if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; }
         if (celebrationTimer) { clearTimeout(celebrationTimer); celebrationTimer = null; }
     }
 
     function speakText(text) {
-        if (typeof Sound === 'undefined') return;
+        if (typeof Sound === 'undefined') return Promise.resolve();
         Sound.init();
-        Sound.speak(text, 0.85);
+        return Sound.speak(text, 0.85) || Promise.resolve();
     }
 
     function speakPrompt() {
-        if (!currentRound) return;
-        speakText(currentRound.scenario.text + ' How does Sam feel?');
+        if (!currentRound) return Promise.resolve();
+        return speakText(currentRound.scenario.text + ' How does Sam feel?');
+    }
+
+    function sleep(ms) {
+        return new Promise(function (res) { setTimeout(res, ms); });
+    }
+
+    // Await speech, but never longer than capMs (a hung TTS utterance
+    // must not stall the staged reveal).
+    function awaitSpeech(promise, capMs) {
+        return Promise.race([Promise.resolve(promise), sleep(capMs)]);
     }
 
     function init() {
@@ -92,7 +93,6 @@ const FeelingsGame = (function () {
         if (scenarioCardEl) {
             scenarioCardEl.addEventListener('click', function () {
                 if (celebrating || !currentRound) return;
-                if (announceTimer) { clearTimeout(announceTimer); announceTimer = null; }
                 // Replay = just the story; the question is on screen.
                 speakText(currentRound.scenario.text);
             });
@@ -169,10 +169,33 @@ const FeelingsGame = (function () {
         var config = getConfig();
         currentRound = FeelingsData.newRound(config.faces, config.pool, usedScenarios);
         usedScenarios.push(currentRound.scenario.text);
-        locked = false;
+        locked = true;
         renderScenario();
-        renderChoices();
-        scheduleAnnounce(speakPrompt, 350);
+        choicesEl.innerHTML = '';
+        choicesEl.classList.toggle('choices-4', currentRound.choices.length === 4);
+        choicesEl.classList.add('locked');
+        playRound(currentRound);
+    }
+
+    // Staged reveal: story first, then each answer pops up one at a time
+    // and is named aloud, so children take the story in before choosing
+    // (rapid tapping can't skip the listening). Input stays locked
+    // until every answer has appeared.
+    async function playRound(roundRef) {
+        await sleep(350);
+        if (currentRound !== roundRef) return;
+        await awaitSpeech(speakPrompt(), 6000);
+        if (currentRound !== roundRef) return;
+        for (var i = 0; i < roundRef.choices.length; i++) {
+            if (currentRound !== roundRef) return;
+            appendChoiceCard(roundRef.choices[i]);
+            if (typeof Sound !== 'undefined') Sound.flip();
+            await awaitSpeech(speakText(capitalize(roundRef.choices[i].label) + '!'), 1800);
+            if (currentRound !== roundRef) return;
+            await sleep(300);
+        }
+        locked = false;
+        choicesEl.classList.remove('locked');
     }
 
     function renderScenario() {
@@ -183,29 +206,23 @@ const FeelingsGame = (function () {
         scenarioCardEl.setAttribute('aria-label', 'Hear the story again: ' + currentRound.scenario.text);
     }
 
-    function renderChoices() {
-        choicesEl.innerHTML = '';
-        choicesEl.classList.toggle('choices-4', currentRound.choices.length === 4);
-        choicesEl.classList.remove('locked');
+    function appendChoiceCard(choice) {
+        var btn = document.createElement('button');
+        btn.className = 'choice-card';
+        btn.setAttribute('aria-label', choice.label);
 
-        currentRound.choices.forEach(function (choice) {
-            var btn = document.createElement('button');
-            btn.className = 'choice-card';
-            btn.setAttribute('aria-label', choice.label);
+        var emojiSpan = document.createElement('span');
+        emojiSpan.className = 'choice-emoji';
+        emojiSpan.textContent = choice.emoji;
 
-            var emojiSpan = document.createElement('span');
-            emojiSpan.className = 'choice-emoji';
-            emojiSpan.textContent = choice.emoji;
+        var wordSpan = document.createElement('span');
+        wordSpan.className = 'choice-word';
+        wordSpan.textContent = choice.label;
 
-            var wordSpan = document.createElement('span');
-            wordSpan.className = 'choice-word';
-            wordSpan.textContent = choice.label;
-
-            btn.appendChild(emojiSpan);
-            btn.appendChild(wordSpan);
-            btn.addEventListener('click', function () { handleChoiceTap(choice, btn); });
-            choicesEl.appendChild(btn);
-        });
+        btn.appendChild(emojiSpan);
+        btn.appendChild(wordSpan);
+        btn.addEventListener('click', function () { handleChoiceTap(choice, btn); });
+        choicesEl.appendChild(btn);
     }
 
     function renderProgressDots() {
@@ -220,9 +237,6 @@ const FeelingsGame = (function () {
 
     function handleChoiceTap(choice, btn) {
         if (locked || celebrating || !currentRound) return;
-        // A tap supersedes the pending round prompt; cancel it so it
-        // can't speak stale after the praise.
-        if (announceTimer) { clearTimeout(announceTimer); announceTimer = null; }
         if (typeof Sound !== 'undefined') {
             Sound.init();
             Sound.flip();

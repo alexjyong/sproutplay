@@ -149,6 +149,7 @@
     box-shadow: 0 4px 0 #FDBA74;
     padding: 18px 8px 14px;
     min-height: 124px;
+    animation: choiceIn 0.3s ease both;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -180,6 +181,12 @@
 .choice-card.wrong {
     border-color: #FFAB91;
     animation: wrongShake 0.4s ease;
+}
+
+@keyframes choiceIn {
+    0%   { transform: scale(0.5); opacity: 0; }
+    70%  { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
 }
 
 @keyframes correctPop {

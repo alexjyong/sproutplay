@@ -84,6 +84,11 @@ the first three). Difficulty persists in `localStorage`
 - **FR-010**: In-flow flex header with safe-area padding (never fixed
   + magic margin — see Tracer header fix).
 - **FR-011**: Back navigation via header button + `mini-app-back.js`.
+- **FR-012**: Staged reveal — after the spoken story + question, face
+  cards appear one at a time, each named aloud as it pops in; input
+  stays locked until all have appeared, so tapping can't skip the
+  listening. (Added after device playtest: children were tapping
+  answers before taking the story in.)
 
 ## Data model
 
@@ -92,8 +97,8 @@ the first three). Difficulty persists in `localStorage`
 - **Face**: `{ id: 'happy', label: 'happy', emoji: '😊' }` — five faces:
   happy 😊, sad 😢, angry 😠, scared 😨, surprised 😲.
 - **Scenario**: `{ text: 'Sam dropped the ice cream!', emoji: '🍦',
-  feeling: 'sad' }` — 23 scenarios (happy 5, sad 5, angry 5, scared 4,
-  surprised 4), each with a distinct *event* emoji (never the answer
+  feeling: 'sad' }` — 47 scenarios (happy 10, sad 10, angry 9, scared 9,
+  surprised 9), each with a distinct *event* emoji (never the answer
   face itself, so the picture can't give the answer away by matching).
   Optional `also: ['angry']` lists secondary acceptable feelings for
   genuinely dual-valence scenarios.

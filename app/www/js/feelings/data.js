@@ -25,28 +25,52 @@ const FeelingsData = (function () {
         { text: "A kitten purrs on Sam's lap.",    emoji: '🐱', feeling: 'happy' },
         { text: "Sam found a shiny feather!",      emoji: '🪶', feeling: 'happy' },
         { text: "Sam is splashing in puddles!",    emoji: '💦', feeling: 'happy' },
+        { text: "Sam built a tall tower!",        emoji: '🧱', feeling: 'happy' },
+        { text: "Sam is splashing in the bath!",   emoji: '🛁', feeling: 'happy' },
+        { text: "Sam's friend shared a cookie.",   emoji: '🍪', feeling: 'happy' },
+        { text: "Sam rode a scooter fast!",        emoji: '🛴', feeling: 'happy' },
+        { text: "Sam heard a funny song!",         emoji: '🎵', feeling: 'happy' },
         // sad
         { text: "Sam dropped the ice cream!",      emoji: '🍦', feeling: 'sad' },
         { text: "The balloon flew away.",          emoji: '🎈', feeling: 'sad' },
         { text: "Sam cannot find Teddy.",          emoji: '🧸', feeling: 'sad' },
         { text: "Rain spoiled the picnic.",        emoji: '🌧️', feeling: 'sad' },
         { text: "Sam missed the bus and cannot go to the park today.", emoji: '🚌', feeling: 'sad', also: ['angry'] },
+        { text: "Sam's picture fell in a puddle.", emoji: '🖼️', feeling: 'sad' },
+        { text: "Sam's plant drooped and died.",  emoji: '🥀', feeling: 'sad' },
+        { text: "Sam waved goodbye to Grandma.",  emoji: '👋', feeling: 'sad' },
+        { text: "Sam's cupcake fell on the floor!", emoji: '🧁', feeling: 'sad' },
+        { text: "Sam feels left out of the game.", emoji: '🧍', feeling: 'sad' },
         // angry
         { text: "Crash! Someone knocked over the tower!", emoji: '💥', feeling: 'angry' },
         { text: "Sam's crayon broke.",             emoji: '🖍️', feeling: 'angry', also: ['sad'] },
         { text: "Someone grabbed the apple!",      emoji: '🍎', feeling: 'angry' },
         { text: "Sam waited a long time, then someone cut in line!", emoji: '⏰', feeling: 'angry' },
         { text: "Someone hid Sam's shoes!",        emoji: '👟', feeling: 'angry' },
+        { text: "Someone tore Sam's drawing!",     emoji: '🎨', feeling: 'angry' },
+        { text: "Someone spilled Sam's juice!",    emoji: '🧃', feeling: 'angry', also: ['sad'] },
+        { text: "Sam's turn was skipped!",         emoji: '🎲', feeling: 'angry' },
+        { text: "Sam's kite got tangled!",         emoji: '🪁', feeling: 'angry' },
         // scared
         { text: "Thunder rumbled loudly!",         emoji: '⛈️', feeling: 'scared' },
         { text: "The room is very dark.",          emoji: '🌙', feeling: 'scared' },
         { text: "A spider is on Sam's shoe!",      emoji: '🕷️', feeling: 'scared' },
         { text: "A loud bang shook the house! Sam trembled.", emoji: '🔊', feeling: 'scared' },
+        { text: "A big dog growled at Sam!",       emoji: '🐶', feeling: 'scared' },
+        { text: "Sam heard footsteps behind them!", emoji: '👣', feeling: 'scared' },
+        { text: "Sam saw glowing eyes in the dark!", emoji: '👀', feeling: 'scared' },
+        { text: "A snake slithered by!",           emoji: '🐍', feeling: 'scared' },
+        { text: "The house creaked at night!",     emoji: '🏠', feeling: 'scared' },
         // surprised
         { text: "A present appeared!",             emoji: '🎁', feeling: 'surprised' },
         { text: "A bunny jumped out of the hat!",  emoji: '🎩', feeling: 'surprised' },
         { text: "Friends jumped out and cheered!", emoji: '🎉', feeling: 'surprised' },
-        { text: "An egg hatched!",                 emoji: '🐣', feeling: 'surprised' }
+        { text: "An egg hatched!",                 emoji: '🐣', feeling: 'surprised' },
+        { text: "A rainbow appeared in the sky!",  emoji: '🌈', feeling: 'surprised', also: ['happy'] },
+        { text: "Snow fell in the summer!",        emoji: '❄️', feeling: 'surprised' },
+        { text: "A frog jumped out of the pond!",  emoji: '🐸', feeling: 'surprised' },
+        { text: "Confetti rained from above!",     emoji: '🎊', feeling: 'surprised' },
+        { text: "A ladybug landed on Sam!",        emoji: '🐞', feeling: 'surprised' }
     ];
 
     function shuffled(arr) {
