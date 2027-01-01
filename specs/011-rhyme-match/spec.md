@@ -95,6 +95,10 @@ no way to get stuck without audio.
   (the overlap bug fixed in Tracer must not be reintroduced).
 - **FR-011**: Hardware/Android back and the header back button return to
   the hub (`mini-app-back.js` + `rhyme-back`).
+- **FR-012**: Staged reveal — after the spoken target prompt, choice
+  cards appear one at a time, each named aloud as it pops in; input
+  stays locked until all have appeared, so tapping can't skip the
+  listening. (Same pattern added to Feelings after device play.)
 
 ## Data model
 

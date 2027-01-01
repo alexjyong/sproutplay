@@ -19,7 +19,6 @@ const RhymeMatch = (function () {
     var usedTargets = [];
     var locked = false;
     var celebrating = false;
-    var announceTimer = null;
     var pauseTimer = null;
     var celebrationTimer = null;
 
@@ -47,34 +46,35 @@ const RhymeMatch = (function () {
         return w ? w.charAt(0).toUpperCase() + w.slice(1) : w;
     }
 
-    // Spoken prompts are scheduled ahead; keep at most one pending so a
-    // difficulty switch or fast completion can't speak a stale prompt.
-    function scheduleAnnounce(fn, delay) {
-        if (announceTimer) clearTimeout(announceTimer);
-        announceTimer = setTimeout(fn, delay);
-    }
-
     function clearTimers() {
-        if (announceTimer) { clearTimeout(announceTimer); announceTimer = null; }
         if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; }
         if (celebrationTimer) { clearTimeout(celebrationTimer); celebrationTimer = null; }
     }
 
     function speakText(text) {
-        if (typeof Sound === 'undefined') return;
+        if (typeof Sound === 'undefined') return Promise.resolve();
         Sound.init();
-        Sound.speak(text, 0.85);
+        return Sound.speak(text, 0.85) || Promise.resolve();
     }
 
     function speakPrompt(isReplay) {
-        if (!currentRound) return;
+        if (!currentRound) return Promise.resolve();
         var w = currentRound.target.word;
         if (isReplay) {
             // Replay = just the word; the on-screen prompt says the rest.
-            speakText(capitalize(w) + '!');
-        } else {
-            speakText(capitalize(w) + '! Find the word that rhymes with ' + w + '!');
+            return speakText(capitalize(w) + '!');
         }
+        return speakText(capitalize(w) + '! Find the word that rhymes with ' + w + '!');
+    }
+
+    function sleep(ms) {
+        return new Promise(function (res) { setTimeout(res, ms); });
+    }
+
+    // Await speech, but never longer than capMs (a hung TTS utterance
+    // must not stall the staged reveal).
+    function awaitSpeech(promise, capMs) {
+        return Promise.race([Promise.resolve(promise), sleep(capMs)]);
     }
 
     function init() {
@@ -97,7 +97,6 @@ const RhymeMatch = (function () {
         if (targetCardEl) {
             targetCardEl.addEventListener('click', function () {
                 if (celebrating || !currentRound) return;
-                if (announceTimer) { clearTimeout(announceTimer); announceTimer = null; }
                 speakPrompt(true);
             });
         }
@@ -173,10 +172,32 @@ const RhymeMatch = (function () {
         var config = getConfig();
         currentRound = RhymeWords.newRound(config.choices, usedTargets);
         usedTargets.push(currentRound.target.word);
-        locked = false;
+        locked = true;
         renderTarget();
-        renderChoices();
-        scheduleAnnounce(function () { speakPrompt(false); }, 350);
+        choicesEl.innerHTML = '';
+        choicesEl.classList.toggle('choices-4', currentRound.choices.length === 4);
+        choicesEl.classList.add('locked');
+        playRound(currentRound);
+    }
+
+    // Staged reveal (same as Feelings): target prompt first, then each
+    // choice pops up one at a time and is named aloud, so children take
+    // the word in before choosing. Input stays locked until all shown.
+    async function playRound(roundRef) {
+        await sleep(350);
+        if (currentRound !== roundRef) return;
+        await awaitSpeech(speakPrompt(false), 6000);
+        if (currentRound !== roundRef) return;
+        for (var i = 0; i < roundRef.choices.length; i++) {
+            if (currentRound !== roundRef) return;
+            appendChoiceCard(roundRef.choices[i]);
+            if (typeof Sound !== 'undefined') Sound.flip();
+            await awaitSpeech(speakText(capitalize(roundRef.choices[i].word) + '!'), 1800);
+            if (currentRound !== roundRef) return;
+            await sleep(300);
+        }
+        locked = false;
+        choicesEl.classList.remove('locked');
     }
 
     function renderTarget() {
@@ -187,29 +208,23 @@ const RhymeMatch = (function () {
         targetCardEl.setAttribute('aria-label', 'Hear the word ' + currentRound.target.word + ' again');
     }
 
-    function renderChoices() {
-        choicesEl.innerHTML = '';
-        choicesEl.classList.toggle('choices-4', currentRound.choices.length === 4);
-        choicesEl.classList.remove('locked');
+    function appendChoiceCard(choice) {
+        var btn = document.createElement('button');
+        btn.className = 'choice-card';
+        btn.setAttribute('aria-label', choice.word);
 
-        currentRound.choices.forEach(function (choice) {
-            var btn = document.createElement('button');
-            btn.className = 'choice-card';
-            btn.setAttribute('aria-label', choice.word);
+        var emojiSpan = document.createElement('span');
+        emojiSpan.className = 'choice-emoji';
+        emojiSpan.textContent = choice.emoji;
 
-            var emojiSpan = document.createElement('span');
-            emojiSpan.className = 'choice-emoji';
-            emojiSpan.textContent = choice.emoji;
+        var wordSpan = document.createElement('span');
+        wordSpan.className = 'choice-word';
+        wordSpan.textContent = choice.word;
 
-            var wordSpan = document.createElement('span');
-            wordSpan.className = 'choice-word';
-            wordSpan.textContent = choice.word;
-
-            btn.appendChild(emojiSpan);
-            btn.appendChild(wordSpan);
-            btn.addEventListener('click', function () { handleChoiceTap(choice, btn); });
-            choicesEl.appendChild(btn);
-        });
+        btn.appendChild(emojiSpan);
+        btn.appendChild(wordSpan);
+        btn.addEventListener('click', function () { handleChoiceTap(choice, btn); });
+        choicesEl.appendChild(btn);
     }
 
     function renderProgressDots() {
@@ -224,9 +239,6 @@ const RhymeMatch = (function () {
 
     function handleChoiceTap(choice, btn) {
         if (locked || celebrating || !currentRound) return;
-        // A tap supersedes the pending round prompt (it may not have
-        // fired yet on a fast tap); cancel it so it can't speak stale.
-        if (announceTimer) { clearTimeout(announceTimer); announceTimer = null; }
         if (typeof Sound !== 'undefined') {
             Sound.init();
             Sound.flip();

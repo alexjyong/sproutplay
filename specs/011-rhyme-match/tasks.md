@@ -12,4 +12,5 @@
 - [x] Browser tests: wrong/correct flow, set completion + celebration, Hard mode, rapid-tap adversarial, screenshots
 - [x] `cap sync` + `assembleDebug`, wormhole APK to user for device QA
 - [x] Commit + push branch
-- [ ] On-device QA by user (install APK, play, listen for TTS overlap)
+- [x] On-device QA by user (install APK, play, listen for TTS overlap) — passed; follow-ups: wait-for-speech advance, replay speaks just the word
+- [x] Staged reveal: choices pop in one at a time, named aloud, input locked until all shown ( Feelings-parity, branch 013)
